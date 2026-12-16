@@ -39,7 +39,56 @@
       if (v && typeof v === "object") return ROSTER_KEYS.map(function (k) { return v[k]; }).filter(Boolean).join("  ·  ");
       return v == null ? "" : String(v);
     });
+    recalcAvgSeat(d);
+    sortRoster(d);
     return d;
+  }
+
+  /* ---- Roster alphabetical sort (A–Z, case-insensitive; blank-name rows last) ---- */
+  function rosterName(m) { return m && m.name != null ? String(m.name).trim() : ""; }
+  function sortRoster(d) {
+    if (!d || !Array.isArray(d.roster)) return;
+    d.roster = d.roster.map(function (m, i) { return [m, i]; }).sort(function (a, b) {
+      var an = rosterName(a[0]), bn = rosterName(b[0]);
+      if (!an || !bn) {
+        if (!an && !bn) return a[1] - b[1];
+        return an ? -1 : 1;
+      }
+      var c = an.localeCompare(bn, "en", { sensitivity: "base", numeric: true });
+      return c || (a[1] - b[1]);
+    }).map(function (x) { return x[0]; });
+  }
+
+  /* ---- Avg. seat value = TYFCB year to date ÷ member count ---- */
+  function parseMoney(v) {
+    var s = String(v == null ? "" : v).replace(/[$,\s]/g, "");
+    var m = s.match(/-?\d*\.?\d+/);
+    return m ? parseFloat(m[0]) : NaN;
+  }
+  function avgMemberCount(d) {
+    var hl = d.notableHighlights && d.notableHighlights[1];
+    var m = hl && String(hl.label == null ? "" : hl.label).match(/(\d+)\s*member/i);
+    if (m) return parseInt(m[1], 10);
+    return (d.roster || []).filter(function (r) { return rosterName(r); }).length;
+  }
+  function recalcAvgSeat(d) {
+    var hs = d && d.notableHighlights;
+    if (!Array.isArray(hs) || hs.length < 2 || !hs[0] || !hs[1]) return null;
+    var tyfcb = parseMoney(hs[0].value);
+    var count = avgMemberCount(d);
+    if (!isFinite(tyfcb) || !count) return null;
+    hs[1].value = "$" + Math.round(tyfcb / count).toLocaleString("en-US");
+    return hs[1].value;
+  }
+  function refreshAvgSeatDom() {
+    var d = state.data;
+    if (!d) return;
+    recalcAvgSeat(d);
+    var el = document.querySelector("#sheet1 .hl-avg-seat .f");
+    if (el && d.notableHighlights[1]) {
+      var v = d.notableHighlights[1].value == null ? "" : String(d.notableHighlights[1].value);
+      if (el.textContent !== v) el.textContent = v;
+    }
   }
 
   /* Editable (or plain) text holder bound to obj[key]. */
@@ -66,13 +115,37 @@
     return span;
   }
 
-  function removeBtn(list, idx, label) {
-    var b = h("button", "mini-btn danger", "×");
+  function q(v) { return "\u201c" + String(v == null ? "" : v).trim() + "\u201d"; }
+  function joinParts(parts) {
+    return parts.map(function (p) { return p == null ? "" : String(p).trim(); }).filter(Boolean).join(" \u2014 ");
+  }
+  // Confirmation message naming the item that would be deleted.
+  function deleteMessage(item, section) {
+    var name = "";
+    if (typeof item === "string") name = item.trim();
+    else if (item && typeof item === "object") {
+      if ("name" in item && section === "Roster") name = rosterName(item);
+      else if ("speaker" in item) name = joinParts([item.date, item.speaker]);
+      else if ("role" in item) name = joinParts([item.role, item.name]);
+      else if ("label" in item) name = String(item.label || "").trim() || String(item.value || "").trim();
+    }
+    if (section === "Roster") return name ? "Delete " + q(name) + " from Roster?" : "Delete this blank roster row?";
+    if (section === "Visitors") return name ? "Delete " + q(name) + " from Visitors?" : "Delete this blank visitor line?";
+    if (name) return "Delete " + q(name) + "?";
+    return "Delete this blank " + (section || "item") + "?";
+  }
+
+  function removeBtn(list, idx, section, extraCls) {
+    var b = h("button", "mini-btn danger" + (extraCls ? " " + extraCls : ""), "\u00d7");
     b.type = "button";
-    b.title = "Remove " + (label || "item");
+    var item = list[idx];
+    var nm = typeof item === "string" ? item.trim() : (item && (item.name || item.label || item.speaker || item.role)) || "";
+    b.title = "Remove" + (String(nm).trim() ? " " + String(nm).trim() : "");
     b.setAttribute("aria-label", b.title);
     b.addEventListener("click", function (e) {
       e.preventDefault();
+      e.stopPropagation();
+      if (!window.confirm(deleteMessage(list[idx], section))) return;
       list.splice(idx, 1);
       changed(true);
     });
@@ -88,7 +161,8 @@
   // Small "+ Add" buttons live inside the section bars (absolute, so layout is unchanged).
   var pendingAdds = [];
   function addBtn(label, fn) {
-    var b = h("button", "add-row", "+ Add " + label);
+    var b = h("button", "add-row", label.charAt(0) === "+" ? label : "+ Add");
+    b.dataset.add = label;
     b.type = "button";
     b.title = "Add " + label;
     b.addEventListener("click", function (e) { e.preventDefault(); e.stopPropagation(); fn(); changed(true); });
@@ -124,7 +198,7 @@
     return f;
   }
 
-  function twoColTable(list, cls, k1, k2, c1, c2, label) {
+  function twoColTable(list, cls, k1, k2, c1, c2, section) {
     var t = h("table", "lines " + cls);
     var tb = h("tbody");
     list.forEach(function (row, i) {
@@ -135,7 +209,7 @@
       if (EDIT) {
         td2.classList.add("has-actions");
         var a = actions();
-        a.appendChild(removeBtn(list, i, label));
+        a.appendChild(removeBtn(list, i, section));
         td2.appendChild(a);
       }
       tr.appendChild(td1); tr.appendChild(td2);
@@ -197,12 +271,12 @@
     // Leadership
     var leadBar = secBar(d, "leadership");
     right.appendChild(leadBar);
-    right.appendChild(twoColTable(d.leadershipTop, "lead lead-top", "role", "name", "l-role", "l-name", "leadership row"));
-    var lb = twoColTable(d.leadershipBottom, "lead lead-bottom", "role", "name", "l-role", "l-name", "leadership row");
+    right.appendChild(twoColTable(d.leadershipTop, "lead lead-top", "role", "name", "l-role", "l-name", "leadership entry"));
+    var lb = twoColTable(d.leadershipBottom, "lead lead-bottom", "role", "name", "l-role", "l-name", "leadership entry");
     right.appendChild(lb);
     if (EDIT) {
-      addBtn("leader (top)", function () { d.leadershipTop.push({ role: "", name: "" }); });
-      addBtn("committee (bottom)", function () { d.leadershipBottom.push({ role: "", name: "" }); });
+      addBtn("+ Officer", function () { d.leadershipTop.push({ role: "", name: "" }); });
+      addBtn("+ Committee", function () { d.leadershipBottom.push({ role: "", name: "" }); });
       placeAdds(leadBar);
     }
 
@@ -210,9 +284,16 @@
     var notBar = secBar(d, "notable", true);
     right.appendChild(notBar);
     var cards = h("div", "cards cards-2");
-    d.notableHighlights.forEach(function (hl) {
-      var card = h("div", "card");
-      var v = h("div", "hl-value"); v.appendChild(field(hl, "value"));
+    d.notableHighlights.forEach(function (hl, hi) {
+      var card = h("div", "card" + (hi === 1 ? " hl-avg-seat" : ""));
+      var v = h("div", "hl-value");
+      if (hi === 1) {
+        var av = h("span", "f auto-calc", hl.value == null ? "" : String(hl.value));
+        av.title = "Auto-calculated from TYFCB year to date \u00f7 member count";
+        v.appendChild(av);
+      } else {
+        v.appendChild(field(hl, "value"));
+      }
       var l = h("div", "hl-label"); l.appendChild(field(hl, "label"));
       card.appendChild(v); card.appendChild(l);
       cards.appendChild(card);
@@ -222,16 +303,24 @@
     if (EDIT) { addBtn("notable row", function () { d.notableRows.push({ label: "", value: "" }); }); placeAdds(notBar); }
 
     // Last week's totals
-    right.appendChild(secBar(d, "totals", true));
+    var totBar = secBar(d, "totals", true);
+    right.appendChild(totBar);
     var tot = h("div", "cards cards-3");
-    d.lastWeekTotals.forEach(function (t) {
+    d.lastWeekTotals.forEach(function (t, ti) {
       var card = h("div", "card");
       var v = h("div", "tot-value"); v.appendChild(field(t, "value"));
       var l = h("div", "tot-label"); l.appendChild(field(t, "label"));
       card.appendChild(v); card.appendChild(l);
+      if (EDIT) {
+        card.classList.add("has-actions");
+        var a = actions();
+        a.appendChild(removeBtn(d.lastWeekTotals, ti, "total card", "card-remove"));
+        card.appendChild(a);
+      }
       tot.appendChild(card);
     });
     right.appendChild(tot);
+    if (EDIT) { addBtn("total card", function () { d.lastWeekTotals.push({ value: "", label: "" }); }); placeAdds(totBar); }
 
     // Most wanted
     var mwBar = secBar(d, "mostWanted", true);
@@ -247,7 +336,7 @@
         li.classList.add("has-actions");
       }
       li.appendChild(f);
-      if (EDIT) { var a = actions(); a.appendChild(removeBtn(d.mostWanted, i, "item")); li.appendChild(a); }
+      if (EDIT) { var a = actions(); a.appendChild(removeBtn(d.mostWanted, i, "Most Wanted item")); li.appendChild(a); }
       ul.appendChild(li);
     });
     right.appendChild(ul);
@@ -298,13 +387,14 @@
       ROSTER_KEYS.forEach(function (k, ci) {
         var td = h("td", "r-" + k);
         var opts = {};
+        if (EDIT && k === "name") td.dataset.rosterName = String(ri);
         if (k === "phone") opts.link = "tel";
         if (k === "email") opts.link = "mailto";
         td.appendChild(field(m, k, null, opts));
         if (EDIT && ci === 4) {
           td.classList.add("actions-cell");
           var a = actions();
-          a.appendChild(removeBtn(d.roster, ri, "member"));
+          a.appendChild(removeBtn(d.roster, ri, "Roster"));
           td.appendChild(a);
         }
         tr.appendChild(td);
@@ -329,7 +419,7 @@
         li.classList.add("has-actions");
       }
       li.appendChild(f);
-      if (EDIT) { var a = actions(); a.appendChild(removeBtn(d.visitors, vi, "visitor line")); li.appendChild(a); }
+      if (EDIT) { var a = actions(); a.appendChild(removeBtn(d.visitors, vi, "Visitors")); li.appendChild(a); }
       vul.appendChild(li);
     });
     sheet.appendChild(vul);
@@ -368,6 +458,45 @@
       var t = e.target.closest && e.target.closest(".editable");
       if (t && e.key === "Enter") { e.preventDefault(); t.blur(); }
     });
+    // Live-update Avg. seat value as TYFCB / member-count label / roster names change.
+    document.addEventListener("input", function (e) {
+      var t = e.target.closest && e.target.closest(".editable");
+      if (!t || !state.data) return;
+      var hl = state.data.notableHighlights || [];
+      var b = t.__bind;
+      var affects = (b && hl[0] && b.obj === hl[0] && b.key === "value") ||
+                    (b && hl[1] && b.obj === hl[1] && b.key === "label") ||
+                    (t.closest && t.closest("td.r-name"));
+      if (affects) refreshAvgSeatDom();
+    });
+    // Re-sort the roster alphabetically when a member's name cell loses focus.
+    document.addEventListener("focusout", function (e) {
+      var t = e.target.closest && e.target.closest(".editable");
+      if (!t || !state.data) return;
+      var td = t.closest && t.closest("td.r-name");
+      if (!td) return;
+      var before = state.data.roster.slice();
+      sortRoster(state.data);
+      var moved = before.some(function (m, i) { return state.data.roster[i] !== m; });
+      refreshAvgSeatDom();
+      // defer so a click that caused the blur still lands on its target
+      if (moved) {
+        var rt = e.relatedTarget;
+        setTimeout(function () {
+          if (!state.data) return;
+          render(document.getElementById("sheets"), state.data);
+          // restore focus to the field the user clicked into, if it was re-created
+          if (rt && rt.__bind && rt.isConnected === false) {
+            var all = document.querySelectorAll("#sheets .editable");
+            for (var j = 0; j < all.length; j++) {
+              var b = all[j].__bind;
+              if (b && b.obj === rt.__bind.obj && b.key === rt.__bind.key) { all[j].focus(); break; }
+            }
+          }
+        }, 0);
+      }
+      if (state.onChange) state.onChange();
+    });
     // strip formatting on paste
     document.addEventListener("paste", function (e) {
       var t = e.target.closest && e.target.closest(".editable");
@@ -382,6 +511,13 @@
     render: render,
     normalize: normalize,
     getData: function () { return state.data; },
+    // Called by edit.html right before saving/downloading data.json.
+    prepareSave: function () {
+      if (!state.data) return null;
+      recalcAvgSeat(state.data);
+      sortRoster(state.data);
+      return state.data;
+    },
     setOnChange: function (fn) { state.onChange = fn; },
     load: function () {
       return fetch("./data.json", { cache: "no-store" }).then(function (r) {

@@ -105,7 +105,7 @@
       "label": "TYFCB year to date"
     },
     {
-      "value": "$60,700",
+      "value": "$57,366",
       "label": "Avg. seat value (19 members YTD)"
     }
   ],
@@ -117,6 +117,10 @@
     {
       "label": "Most Visitors",
       "value": ""
+    },
+    {
+      "label": "Most 1-2-1s",
+      "value": "Rob 9"
     },
     {
       "label": "Most TYFCB",
@@ -240,13 +244,6 @@
       "email": "matt@evergreeninsuregroup.com"
     },
     {
-      "name": "Tori McBride",
-      "business": "Edward Jones",
-      "phone": "801-601-1110",
-      "category": "Financial Advisors",
-      "email": "megan.bennett@edwardjones.com"
-    },
-    {
       "name": "Nathaniel Garrabrandt",
       "business": "Brown Family Law",
       "phone": "208-420-6405",
@@ -275,6 +272,20 @@
       "email": "sandi@titleone.net"
     },
     {
+      "name": "Tess Matagi",
+      "business": "CFO Accounting Rehab",
+      "phone": "801-419-2643",
+      "category": "Accounting Services",
+      "email": "tessm@caraccounting.com"
+    },
+    {
+      "name": "Tori McBride",
+      "business": "Edward Jones",
+      "phone": "801-601-1110",
+      "category": "Financial Advisors",
+      "email": "megan.bennett@edwardjones.com"
+    },
+    {
       "name": "Travis Fausett",
       "business": "Century 21 Edge",
       "phone": "801-633-1085",
@@ -287,13 +298,6 @@
       "phone": "801-808-1236",
       "category": "Plumbing",
       "email": "zachplumber@gmail.com"
-    },
-    {
-      "name": "Tess Matagi",
-      "business": "CFO Accounting Rehab",
-      "phone": "801-419-2643",
-      "category": "Accounting Services",
-      "email": "tessm@caraccounting.com"
     }
   ],
   "visitors": [

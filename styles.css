@@ -290,28 +290,38 @@ td .editable, li .editable, .sec-bar .editable, .visitors-label .editable { disp
   gap: 4px;
   z-index: 4;
 }
+.add-group { right: 4px; }
+/* Always-visible, compact "+ Add" buttons inside each section header (edit page only). */
 .add-row {
   display: inline-block;
-  font: 700 10px/1 var(--font);
-  padding: 2px 7px;
-  border-radius: 10px;
-  border: 1px dashed rgba(255,255,255,.7);
-  background: rgba(255,255,255,.12);
+  font: 700 9.5px/1 var(--font);
+  letter-spacing: .2px;
+  text-transform: none;
+  padding: 2px 6px;
+  border-radius: 8px;
+  border: 1px solid rgba(255,255,255,.55);
+  background: rgba(255,255,255,.14);
   color: #fff;
   cursor: pointer;
-  opacity: 0;
-  transition: opacity .12s, background-color .12s;
+  opacity: .92;
+  transition: opacity .12s, background-color .12s, color .12s;
   white-space: nowrap;
 }
-.add-host:hover .add-row, .add-group:focus-within .add-row { opacity: .9; }
-.add-row:hover, .add-row:focus { opacity: 1 !important; background: #fff; color: #000; }
-.visitors-label .add-row, .roster .add-row { }
+.add-row:hover, .add-row:focus { opacity: 1; background: #fff; color: #000; outline: none; }
 .visitors-label .add-row {
-  border-color: #c4c4c4;
+  border-color: #bdbdbd;
   background: #fff;
-  color: #777;
+  color: #666;
 }
-.visitors-label .add-row:hover, .visitors-label .add-row:focus { color: var(--bni-red) !important; border-color: var(--bni-red); background: #fff; }
+.visitors-label .add-row:hover, .visitors-label .add-row:focus { color: var(--bni-red); border-color: var(--bni-red); background: #fff; }
+
+/* Remove button on Last Week's Totals cards */
+.card > .row-actions { top: 3px; right: 3px; transform: none; }
+.mini-btn.card-remove { width: 15px; height: 15px; font-size: 10px; }
+
+/* Auto-calculated Avg. seat value (read-only) */
+.auto-calc { cursor: help; }
+
 
 /* Sticky toolbar */
 .edit-toolbar {
@@ -438,7 +448,6 @@ td .editable, li .editable, .sec-bar .editable, .visitors-label .editable { disp
   .roster-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
   table.roster { min-width: 900px; }
   .row-actions { opacity: 1; pointer-events: auto; }
-  .add-row { opacity: .9; }
   .edit-toolbar { gap: 6px; padding: 8px; }
   .toolbar-title { width: 100%; }
 }
@@ -449,7 +458,7 @@ td .editable, li .editable, .sec-bar .editable, .visitors-label .editable { disp
   @page portraitSheet { size: letter portrait; margin: 0; }
   @page landscapeSheet { size: letter landscape; margin: 0; }
   html, body { background: #fff !important; }
-  .edit-toolbar, .publish-msg, .modal-backdrop, .row-actions, .add-row { display: none !important; }
+  .edit-toolbar, .publish-msg, .modal-backdrop, .row-actions, .add-row, .add-group { display: none !important; }
   .desk, body.edit-mode .desk { padding: 0; gap: 0; display: block; }
   .sheet-frame { width: auto !important; height: auto !important; margin: 0; }
   .sheet {

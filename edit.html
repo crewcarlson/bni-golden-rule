@@ -168,6 +168,7 @@
         if (g.ok) sha = (await g.json()).sha;
         else if (g.status !== 404) { var gb = await g.json().catch(function () { return {}; }); throw new Error(ghError(g, gb)); }
 
+        BNISheet.prepareSave(); // sort roster A–Z + store computed Avg. seat value
         var json = serialize(BNISheet.getData());
         var payload = { message: "Update BNI weekly sheet", content: b64utf8(json), branch: REPO.branch };
         if (sha) payload.sha = sha;
@@ -190,6 +191,7 @@
 
     // ---- Secondary buttons ----
     document.getElementById("btnDownload").addEventListener("click", function () {
+      BNISheet.prepareSave(); // sort roster A–Z + store computed Avg. seat value
       var blob = new Blob([serialize(BNISheet.getData())], { type: "application/json" });
       var a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
