@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Golden Rule Chapter — Edit</title>
+  <link rel="icon" href="bni-logo.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="edit-mode">
+  <div class="edit-toolbar" role="toolbar" aria-label="Edit tools">
+    <div class="toolbar-title"><span>BNI</span> Golden Rule · Edit Sheet</div>
+    <span class="status-pill" id="statusPill">Saved</span>
+    <div class="toolbar-spacer"></div>
+    <button class="tb-btn primary" id="btnPublish" type="button">Save &amp; Publish</button>
+    <button class="tb-btn" id="btnToken" type="button">GitHub Token</button>
+    <a class="tb-btn" href="./" target="_blank" rel="noopener">View Live Page</a>
+    <button class="tb-btn" id="btnDownload" type="button">Download JSON</button>
+    <button class="tb-btn" id="btnReset" type="button">Reset</button>
+    <button class="tb-btn" id="btnPrint" type="button">Print</button>
+  </div>
+  <div class="publish-msg" id="publishMsg" hidden></div>
+
+  <main class="desk" id="sheets"></main>
+
+  <div class="modal-backdrop" id="tokenModal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="tokenTitle">
+      <h2 id="tokenTitle">GitHub Token</h2>
+      <p>Publishing saves your changes straight to the <strong>bni-golden-rule</strong> repository. GitHub needs a free access token to allow that. Set it up once:</p>
+      <ol>
+        <li>Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com/settings/personal-access-tokens/new</a> and sign in.</li>
+        <li>Name it (e.g. “BNI sheet”), choose an expiration, and under <em>Repository access</em> pick <strong>Only select repositories → bni-golden-rule</strong>.</li>
+        <li>Under <em>Permissions → Repository permissions</em>, set <strong>Contents</strong> to <strong>Read and write</strong>. Click <em>Generate token</em> and copy it.</li>
+      </ol>
+      <label for="tokenInput">Paste token</label>
+      <input type="password" id="tokenInput" autocomplete="off" spellcheck="false" placeholder="github_pat_…">
+      <div class="token-state" id="tokenState"></div>
+      <div class="modal-actions">
+        <button class="tb-btn" id="btnClearToken" type="button">Clear Token</button>
+        <button class="tb-btn" id="btnCloseToken" type="button">Cancel</button>
+        <button class="tb-btn primary" id="btnSaveToken" type="button">Save Token</button>
+      </div>
+      <p class="note">The token is stored only in this browser (localStorage) and is never saved in the website files. Use “Clear Token” on shared computers.</p>
+    </div>
+  </div>
+
+  <script src="sheet.js"></script>
+  <script>
+  (function () {
+    "use strict";
+    var TOKEN_KEY = "bni_github_pat";
+    var DRAFT_KEY = "bni_edit_draft";
+    var REPO = { owner: "crewcarlson", repo: "bni-golden-rule", branch: "main", path: "data.json" };
+    var API = "https://api.github.com/repos/" + REPO.owner + "/" + REPO.repo + "/contents/" + REPO.path;
+
+    var sheets = document.getElementById("sheets");
+    var pill = document.getElementById("statusPill");
+    var msg = document.getElementById("publishMsg");
+    var modal = document.getElementById("tokenModal");
+    var tokenInput = document.getElementById("tokenInput");
+    var tokenState = document.getElementById("tokenState");
+    var dirty = false;
+    var publishedJson = "";
+    var pendingPublish = false;
+
+    function setStatus(text, cls) {
+      pill.textContent = text;
+      pill.className = "status-pill" + (cls ? " " + cls : "");
+    }
+    function showMsg(html, isError) {
+      msg.innerHTML = html;
+      msg.hidden = false;
+      msg.className = "publish-msg" + (isError ? " error" : "");
+    }
+    function serialize(d) { return JSON.stringify(d, null, 2) + "\n"; }
+
+    function markDirty() {
+      var now = serialize(BNISheet.getData());
+      dirty = now !== publishedJson;
+      setStatus(dirty ? "Unsaved changes" : "Saved", dirty ? "unsaved" : "");
+      try {
+        if (dirty) localStorage.setItem(DRAFT_KEY, now);
+        else localStorage.removeItem(DRAFT_KEY);
+      } catch (e) {}
+    }
+    BNISheet.setOnChange(markDirty);
+
+    function getToken() { try { return localStorage.getItem(TOKEN_KEY) || ""; } catch (e) { return ""; } }
+
+    function start(data, draft) {
+      publishedJson = serialize(BNISheet.normalize(JSON.parse(JSON.stringify(data))));
+      BNISheet.render(sheets, draft || data);
+      if (draft) { dirty = true; setStatus("Unsaved changes (restored draft)", "unsaved"); }
+      else setStatus("Saved");
+    }
+
+    BNISheet.load().then(function (data) {
+      var draft = null;
+      try {
+        var raw = localStorage.getItem(DRAFT_KEY);
+        if (raw && raw !== serialize(BNISheet.normalize(JSON.parse(JSON.stringify(data))))) {
+          if (confirm("You have unpublished edits from last time. Restore them?")) draft = JSON.parse(raw);
+          else localStorage.removeItem(DRAFT_KEY);
+        }
+      } catch (e) {}
+      start(data, draft);
+    }).catch(function (err) { BNISheet.showError(err); setStatus("Could not load", "error"); });
+
+    window.addEventListener("beforeunload", function (e) {
+      if (dirty) { e.preventDefault(); e.returnValue = ""; }
+    });
+
+    // ---- Token modal ----
+    function openToken() {
+      tokenInput.value = "";
+      tokenState.textContent = getToken() ? "A token is saved in this browser." : "No token saved yet.";
+      modal.hidden = false;
+      setTimeout(function () { tokenInput.focus(); }, 30);
+    }
+    function closeToken() { modal.hidden = true; pendingPublish = false; }
+    document.getElementById("btnToken").addEventListener("click", function () { pendingPublish = false; openToken(); });
+    document.getElementById("btnCloseToken").addEventListener("click", closeToken);
+    modal.addEventListener("click", function (e) { if (e.target === modal) closeToken(); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !modal.hidden) closeToken(); });
+    document.getElementById("btnSaveToken").addEventListener("click", function () {
+      var t = tokenInput.value.trim();
+      if (!t) { tokenState.textContent = "Please paste a token first."; return; }
+      try { localStorage.setItem(TOKEN_KEY, t); } catch (e) {}
+      modal.hidden = true;
+      if (pendingPublish) { pendingPublish = false; publish(); }
+    });
+    tokenInput.addEventListener("keydown", function (e) { if (e.key === "Enter") document.getElementById("btnSaveToken").click(); });
+    document.getElementById("btnClearToken").addEventListener("click", function () {
+      try { localStorage.removeItem(TOKEN_KEY); } catch (e) {}
+      tokenInput.value = "";
+      tokenState.textContent = "Token cleared from this browser.";
+    });
+
+    // ---- Publish ----
+    function b64utf8(str) {
+      var bytes = new TextEncoder().encode(str);
+      var bin = "";
+      for (var i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+      return btoa(bin);
+    }
+
+    function ghError(res, body) {
+      var detail = body && body.message ? " — " + body.message : "";
+      if (res.status === 401) return "GitHub rejected the token (401). It may be expired or mistyped. Click “GitHub Token” to enter a new one.";
+      if (res.status === 403) return "GitHub refused the request (403)" + detail + ". Check that the token has Contents: Read and write on bni-golden-rule.";
+      if (res.status === 404) return "Repository or file not found (404). Check that the token has access to crewcarlson/bni-golden-rule.";
+      if (res.status === 409 || res.status === 422) return "The file changed on GitHub since this page loaded (" + res.status + ")" + detail + ". Reload the page and try again.";
+      return "GitHub error " + res.status + detail;
+    }
+
+    async function publish() {
+      var token = getToken();
+      if (!token) { pendingPublish = true; openToken(); return; }
+      var btn = document.getElementById("btnPublish");
+      btn.disabled = true;
+      setStatus("Publishing…", "busy");
+      msg.hidden = true;
+      var headers = { "Authorization": "Bearer " + token, "Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" };
+      try {
+        var sha;
+        var g = await fetch(API + "?ref=" + REPO.branch, { headers: headers, cache: "no-store" });
+        if (g.ok) sha = (await g.json()).sha;
+        else if (g.status !== 404) { var gb = await g.json().catch(function () { return {}; }); throw new Error(ghError(g, gb)); }
+
+        var json = serialize(BNISheet.getData());
+        var payload = { message: "Update BNI weekly sheet", content: b64utf8(json), branch: REPO.branch };
+        if (sha) payload.sha = sha;
+        var p = await fetch(API, { method: "PUT", headers: Object.assign({ "Content-Type": "application/json" }, headers), body: JSON.stringify(payload) });
+        if (!p.ok) { var pb = await p.json().catch(function () { return {}; }); throw new Error(ghError(p, pb)); }
+
+        publishedJson = json;
+        dirty = false;
+        try { localStorage.removeItem(DRAFT_KEY); } catch (e) {}
+        setStatus("Saved");
+        showMsg("Changes were committed to GitHub. The live public page will update in about 30–60 seconds. <a href=\"./\" target=\"_blank\" rel=\"noopener\">View live page</a>");
+      } catch (err) {
+        setStatus("Publish failed", "error");
+        showMsg("Couldn’t publish: " + (err && err.message ? err.message : err) + " Your edits are still here — you can also use Download JSON.", true);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+    document.getElementById("btnPublish").addEventListener("click", publish);
+
+    // ---- Secondary buttons ----
+    document.getElementById("btnDownload").addEventListener("click", function () {
+      var blob = new Blob([serialize(BNISheet.getData())], { type: "application/json" });
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "data.json";
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+    });
+    document.getElementById("btnReset").addEventListener("click", function () {
+      if (dirty && !confirm("Discard your unsaved changes and reload the published sheet?")) return;
+      try { localStorage.removeItem(DRAFT_KEY); } catch (e) {}
+      dirty = false;
+      BNISheet.load().then(function (data) { start(data, null); msg.hidden = true; })
+        .catch(function (err) { BNISheet.showError(err); });
+    });
+    document.getElementById("btnPrint").addEventListener("click", function () { window.print(); });
+  })();
+  </script>
+</body>
+</html>

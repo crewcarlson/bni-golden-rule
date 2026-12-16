@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Golden Rule Chapter — Weekly Meeting Sheet</title>
+  <meta name="description" content="BNI Golden Rule Chapter weekly meeting agenda and member roster.">
+  <link rel="icon" href="bni-logo.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="view-mode">
+  <main class="desk" id="sheets" aria-live="polite"></main>
+  <script src="sheet.js"></script>
+  <script>
+    BNISheet.load()
+      .then(function (data) { BNISheet.render(document.getElementById("sheets"), data); })
+      .catch(function (err) { BNISheet.showError(err); });
+  </script>
+</body>
+</html>

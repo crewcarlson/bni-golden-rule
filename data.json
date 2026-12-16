@@ -1,0 +1,308 @@
+{
+  "chapter": "Golden Rule Chapter",
+  "date": "December 8, 2026",
+  "rosterTitle": "GIVERS GAIN!",
+  "rosterSubtitle": "Golden Rule Chapter Roster",
+  "footer": "Title One · 9065 S 1300 E, Sandy, UT 84094 · Every Tuesday, 7:30–9:00 am",
+  "headings": {
+    "agenda": "AGENDA",
+    "upcoming": "UPCOMING PRESENTATIONS",
+    "leadership": "LEADERSHIP",
+    "notable": "NOTABLE MENTIONS",
+    "totals": "LAST WEEK’S TOTALS",
+    "mostWanted": "MOST WANTED",
+    "visitors": "VISITORS"
+  },
+  "agenda": [
+    "Open Networking (7:30–7:45)",
+    "Welcome Visitors",
+    "Introduce Chapter Leaders",
+    "Purpose & Overview",
+    "Networking Education",
+    "Business Card Box",
+    "Announce Network Leaders",
+    "Welcome New & Renewing Members",
+    "Member & Substitute Weekly Presentations",
+    "Welcome Visitors & Visitors’ Introductions",
+    "VP Report",
+    "Treasurer’s Report",
+    "Speaker Rotation",
+    "Speaker Announcement & Bio",
+    "One 15-Minute Presentation",
+    "Input Slips on BNI Connect",
+    "I Have (Referrals or Testimonials)",
+    "BNI Announcements",
+    "Thank You to Visitors",
+    "Inspirational Quote",
+    "Door Prize Drawing(s)",
+    "Close Meeting"
+  ],
+  "upcomingPresentations": [
+    {
+      "date": "Dec 15",
+      "speaker": "Zach Robertson"
+    },
+    {
+      "date": "Dec 22",
+      "speaker": "Rick Aposhian"
+    },
+    {
+      "date": "Jan 5",
+      "speaker": "Ember Pearson"
+    },
+    {
+      "date": "Jan 12",
+      "speaker": "Sandi Shoell"
+    }
+  ],
+  "leadershipTop": [
+    {
+      "role": "Executive Director",
+      "name": "Kameron Thorne"
+    },
+    {
+      "role": "Director Consultant",
+      "name": "Monique Flesher"
+    },
+    {
+      "role": "Chapter President",
+      "name": "Travis Fausett"
+    },
+    {
+      "role": "Chapter VP",
+      "name": "Nathaniel Garrabrandt"
+    },
+    {
+      "role": "Chapter Treasurer",
+      "name": "Crew Carlson"
+    },
+    {
+      "role": "Timekeeper",
+      "name": "George Rocchi"
+    }
+  ],
+  "leadershipBottom": [
+    {
+      "role": "Visitor Host Committee",
+      "name": "Rick, Travis, Jill, Megan"
+    },
+    {
+      "role": "Membership Committee",
+      "name": "Aaron, George, Crew"
+    },
+    {
+      "role": "Education Coordinator",
+      "name": "Tori"
+    },
+    {
+      "role": "Mentor Coordinator",
+      "name": "TBD"
+    }
+  ],
+  "notableHighlights": [
+    {
+      "value": "$1,089,957",
+      "label": "TYFCB year to date"
+    },
+    {
+      "value": "$57,366",
+      "label": "Avg. seat value (19 members YTD)"
+    }
+  ],
+  "notableRows": [
+    {
+      "label": "Most Referrals",
+      "value": "Rick 2"
+    },
+    {
+      "label": "Most Visitors",
+      "value": ""
+    },
+    {
+      "label": "Most 1-2-1s",
+      "value": "Rob 9"
+    },
+    {
+      "label": "Most TYFCB",
+      "value": "Rick $3,000"
+    },
+    {
+      "label": "Most CEUs",
+      "value": "Tess 8"
+    }
+  ],
+  "lastWeekTotals": [
+    {
+      "value": "1",
+      "label": "Visitors"
+    },
+    {
+      "value": "57",
+      "label": "1-2-1s"
+    },
+    {
+      "value": "$6,694",
+      "label": "TYFCB"
+    },
+    {
+      "value": "20",
+      "label": "CEUs"
+    },
+    {
+      "value": "3",
+      "label": "Referrals Given"
+    },
+    {
+      "value": "3",
+      "label": "Referrals Received"
+    }
+  ],
+  "mostWanted": [
+    "Electrician",
+    "Landscaper",
+    "Estate Planner",
+    "Photographer",
+    "General Contractor",
+    "Cleaning Company"
+  ],
+  "rosterHeaders": [
+    "NAME",
+    "BUSINESS",
+    "PHONE",
+    "CATEGORY",
+    "EMAIL"
+  ],
+  "roster": [
+    {
+      "name": "Aaron Wilde",
+      "business": "Wilde Law",
+      "phone": "801-268-1800",
+      "category": "Personal Injury Law",
+      "email": "aaron@gowildelaw.com"
+    },
+    {
+      "name": "Bruce Roberts",
+      "business": "Royalty Auto Glass",
+      "phone": "435-262-7432",
+      "category": "Auto Glass",
+      "email": "bruce@royaltyag.com"
+    },
+    {
+      "name": "Collin Haussler",
+      "business": "Christensen Insurance Group",
+      "phone": "801-565-1400",
+      "category": "Commercial Insurance",
+      "email": "collin@cinsuregroup.com"
+    },
+    {
+      "name": "Crew Carlson",
+      "business": "Houzd Mortgage",
+      "phone": "801-550-4566",
+      "category": "Mortgage",
+      "email": "crew.carlson@houzd.com"
+    },
+    {
+      "name": "Dan Fairbanks",
+      "business": "Service Master of Salt Lake",
+      "phone": "801-506-0027",
+      "category": "Restoration",
+      "email": "dan@slcclean.com"
+    },
+    {
+      "name": "Ember Pearson",
+      "business": "Dowland Tile & Flooring",
+      "phone": "801-738-0500",
+      "category": "Flooring",
+      "email": "ember@dowlandent.com"
+    },
+    {
+      "name": "George Rocchi",
+      "business": "Arches Insurance",
+      "phone": "801-566-4400",
+      "category": "Personal Insurance",
+      "email": "george@archesinsurance.com"
+    },
+    {
+      "name": "Jill Kinder",
+      "business": "The Sign Hub",
+      "phone": "801-718-4622",
+      "category": "Sign Company",
+      "email": "jillkinder@gmail.com"
+    },
+    {
+      "name": "Mandy Bringhurst",
+      "business": "Boost Bookkeeping",
+      "phone": "801-793-7736",
+      "category": "Bookkeeping",
+      "email": "boostbookkeepingutah@gmail.com"
+    },
+    {
+      "name": "Matt Jensen",
+      "business": "Evergreen Insurance Group",
+      "phone": "801-664-9171",
+      "category": "Health Ins./Medicare",
+      "email": "matt@evergreeninsuregroup.com"
+    },
+    {
+      "name": "Tori McBride",
+      "business": "Edward Jones",
+      "phone": "801-601-1110",
+      "category": "Financial Advisors",
+      "email": "megan.bennett@edwardjones.com"
+    },
+    {
+      "name": "Nathaniel Garrabrandt",
+      "business": "Brown Family Law",
+      "phone": "208-420-6405",
+      "category": "Family Law",
+      "email": "nathaniel@brownfamilylaw.com"
+    },
+    {
+      "name": "Rick Aposhian",
+      "business": "Aposhian Garage",
+      "phone": "801-467-3344",
+      "category": "Auto/Car Repair",
+      "email": "aposhiangarage2@hotmail.com"
+    },
+    {
+      "name": "Rob Longacre",
+      "business": "Russ’ Bodyworks",
+      "phone": "801-949-5247",
+      "category": "Auto Body Repair",
+      "email": "rob.longacre@gmail.com"
+    },
+    {
+      "name": "Sandi Shoell",
+      "business": "Title One",
+      "phone": "801-989-4051",
+      "category": "Title Services",
+      "email": "sandi@titleone.net"
+    },
+    {
+      "name": "Travis Fausett",
+      "business": "Century 21 Edge",
+      "phone": "801-633-1085",
+      "category": "Residential Real Estate",
+      "email": "travisfausett@yahoo.com"
+    },
+    {
+      "name": "Zach Robertson",
+      "business": "Robertson Plumbing",
+      "phone": "801-808-1236",
+      "category": "Plumbing",
+      "email": "zachplumber@gmail.com"
+    },
+    {
+      "name": "Tess Matagi",
+      "business": "CFO Accounting Rehab",
+      "phone": "801-419-2643",
+      "category": "Accounting Services",
+      "email": "tessm@caraccounting.com"
+    }
+  ],
+  "visitors": [
+    "",
+    "",
+    ""
+  ]
+}
