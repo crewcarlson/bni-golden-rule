@@ -1,6 +1,6 @@
 {
   "chapter": "Golden Rule Chapter",
-  "date": "December 8, 2026",
+  "date": "December 29, 2026",
   "rosterTitle": "GIVERS GAIN!",
   "rosterSubtitle": "Golden Rule Chapter Roster",
   "footer": "Title One · 9065 S 1300 E, Sandy, UT 84094 · Every Tuesday, 7:30–9:00 am",
@@ -101,12 +101,12 @@
   ],
   "notableHighlights": [
     {
-      "value": "$1,089,957",
+      "value": "$1,281,897",
       "label": "TYFCB year to date"
     },
     {
-      "value": "$57,366",
-      "label": "Avg. seat value (19 members YTD)"
+      "value": "$71,217",
+      "label": "Avg. seat value (18 members YTD)"
     }
   ],
   "notableRows": [
@@ -120,40 +120,40 @@
     },
     {
       "label": "Most 1-2-1s",
-      "value": "Rob 9"
+      "value": "Rick 6"
     },
     {
       "label": "Most TYFCB",
-      "value": "Rick $3,000"
+      "value": "Zach $85,840"
     },
     {
       "label": "Most CEUs",
-      "value": "Tess 8"
+      "value": "Nathaniel 4"
     }
   ],
   "lastWeekTotals": [
     {
-      "value": "1",
+      "value": "0",
       "label": "Visitors"
     },
     {
-      "value": "57",
+      "value": "27",
       "label": "1-2-1s"
     },
     {
-      "value": "$6,694",
+      "value": "$191,940",
       "label": "TYFCB"
     },
     {
-      "value": "20",
+      "value": "4",
       "label": "CEUs"
     },
     {
-      "value": "3",
+      "value": "7",
       "label": "Referrals Given"
     },
     {
-      "value": "3",
+      "value": "9",
       "label": "Referrals Received"
     }
   ],
